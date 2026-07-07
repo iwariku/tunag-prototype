@@ -58,16 +58,18 @@ features
     ├── actions
     │   └── updateUserStatus.ts
     ├── constants
-    │   └── statusDisplay.ts
+    │   ├── statusDisplay.ts
+    │   └── industryDisplay.ts
     └── components
         ├── UserCard.tsx
         ├── StatusEditModal.tsx
-        └── SelectStatusButton.tsx
+        ├── SelectStatusButton.tsx
+        └── IndustryTabs.tsx
 ```
 
 #### types.ts
 
-- ドメイン型（`User` / `UserStatus`）を定義する。データソース中立に配置し、コンポーネントが「mock」パスに依存しない構造とする。
+- ドメイン型（`User` / `UserStatus` / `Industry`）を定義する。データソース中立に配置し、コンポーネントが「mock」パスに依存しない構造とする。
 
 #### mock/mock.ts
 
@@ -83,11 +85,18 @@ features
 - ステータス毎の表示情報（ラベル・カード色・バッジ色）を集約する。
 - `Record<UserStatus, StatusDisplay>` 型で全ステータスの網羅性を型レベルで保証する。
 
+#### constants/industryDisplay.ts
+
+- 業種毎の表示情報（タブラベル）を集約する。
+- 業種毎に選択可能なステータス（`SELECTABLE_STATUSES_MAP`）を定義する。
+- `Record<Industry, ...>` 型で全業種の網羅性を型レベルで保証する。
+
 #### components/
 
 - `UserCard.tsx`: スタッフ情報を表示するカード（クリックでステータス変更モーダルを開く）
-- `StatusEditModal.tsx`: ステータス変更モーダル（仮選択 → 更新ボタンで確定）
+- `StatusEditModal.tsx`: ステータス変更モーダル（仮選択 → 更新ボタンで確定。ユーザーの業種に応じた選択肢のみ表示する）
 - `SelectStatusButton.tsx`: モーダル内のステータス選択ボタン
+- `IndustryTabs.tsx`: 業種切り替えタブ（飲食・物流・美容）
 
 ---
 
@@ -103,6 +112,12 @@ features
 - 状態（ステータス）
 - 最終更新時間
 
+#### 業種タブ
+
+- 画面右上（タイトルと同じ行の右側）に業種タブ（飲食・物流・美容）を横並びで表示する。
+- タブをクリックすると、その業種のユーザーカード一覧に切り替わる。
+- デフォルトの選択業種は「飲食」とする。
+
 #### インタラクション
 
 - ユーザーカードをクリックすることで、そのスタッフのステータスを更新できる。
@@ -111,19 +126,41 @@ features
 
 ## 6. Status Types
 
-汎用的な3つの状態を採用する。「在席（出勤中）」をデフォルトとし、ユーザーは例外状態（休憩中・休み）のみを切り替える設計とする。
+汎用的な3つの状態に加え、物流業種向けの「運転中」を採用する。「在席（出勤中）」をデフォルトとし、ユーザーは例外状態（休憩中・休み・運転中）のみを切り替える設計とする。
 
 ```ts
-export type UserStatus = 'available' | 'break' | 'holiday';
+export type UserStatus = 'available' | 'break' | 'holiday' | 'driving';
 ```
 
 ### 表示文言
 
-| Status    | Label  |
-| --------- | ------ |
-| available | 出勤   |
-| break     | 休憩中 |
-| holiday   | 休み   |
+| Status    | Label  | カード色 |
+| --------- | ------ | -------- |
+| available | 出勤   | 緑       |
+| break     | 休憩中 | オレンジ |
+| holiday   | 休み   | 青       |
+| driving   | 運転中 | 赤       |
+
+### 業種（Industry）
+
+ユーザーは3つの業種のいずれかに属する。
+
+```ts
+export type Industry = 'restaurant' | 'logistics' | 'beauty';
+```
+
+| Industry   | Label |
+| ---------- | ----- |
+| restaurant | 飲食  |
+| logistics  | 物流  |
+| beauty     | 美容  |
+
+### 業種毎の選択可能ステータス
+
+- 飲食・美容: 出勤 / 休憩中 / 休み
+- 物流: 出勤 / 休憩中 / 休み / 運転中
+
+「運転中」は物流のユーザーのみ選択できる（飲食・美容のステータス変更モーダルには表示しない）。
 
 ---
 
