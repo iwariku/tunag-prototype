@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { SelectStatusButton } from '@/features/user/components/SelectStatusButton';
+import { SELECTABLE_STATUSES_MAP } from '@/features/user/constants/industryDisplay';
 import { STATUS_ENTRIES } from '@/features/user/constants/statusDisplay';
 import type { UserStatus, User } from '@/features/user/types';
 
@@ -20,6 +21,9 @@ export const StatusEditModal = ({
     user.status,
   );
   const isChanged = selectedStatus !== user.status;
+  const selectableEntries = STATUS_ENTRIES.filter(([status]) =>
+    SELECTABLE_STATUSES_MAP[user.industry].includes(status),
+  );
 
   return (
     <div
@@ -42,7 +46,7 @@ export const StatusEditModal = ({
           {user.name} のステータスを変更
         </h2>
         <div className="mt-4 space-y-2">
-          {STATUS_ENTRIES.map(([status, display]) => (
+          {selectableEntries.map(([status, display]) => (
             <SelectStatusButton
               key={status}
               display={display}

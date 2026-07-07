@@ -22,6 +22,11 @@ export const STATUS_DISPLAY_MAP: Record<UserStatus, StatusDisplay> = {
     cardStyle: 'bg-blue-200',
     badgeStyle: 'bg-blue-600 text-white',
   },
+  driving: {
+    label: '運転中',
+    cardStyle: 'bg-red-200',
+    badgeStyle: 'bg-red-600 text-white',
+  },
 };
 
 // Object.entries は TS の仕様上キーを string に潰してしまうため、
